@@ -52,9 +52,10 @@ h1 em{font-style:normal;color:var(--signal)}
 @media (max-width:460px){.rail{grid-template-columns:repeat(2,1fr)}}
 
 /* ── layout ───────────────────────────────────────────── */
+.cols>*{min-width:0}
 .cols{display:grid;grid-template-columns:216px minmax(0,1fr);gap:clamp(1.6rem,3vw,3.2rem);
       padding:clamp(2rem,4vw,3.4rem) 0 5rem;align-items:start}
-@media (max-width:900px){.cols{grid-template-columns:1fr}nav.toc{position:static!important;max-height:none!important}}
+@media (max-width:900px){.cols{grid-template-columns:minmax(0,1fr)}nav.toc{position:static!important;max-height:none!important}}
 nav.toc{position:sticky;top:1.4rem;max-height:calc(100vh - 3rem);overflow-y:auto;
         font-size:.83rem;border-left:1px solid var(--line);padding-left:1.05rem}
 nav.toc p{font-family:var(--mono);font-size:.66rem;letter-spacing:.17em;text-transform:uppercase;
