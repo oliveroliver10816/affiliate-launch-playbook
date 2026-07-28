@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Affiliate Launch Playbook — every rule, every failure, one prompt</title>
+<meta name="description" content="The operating manual for launching an affiliate offer site: demand gate, money-path verification, page architecture, compliance, QA gates and the failure log.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2310141A'/%3E%3Cpath d='M8 20.5L14 10l4 7 2-3.2 4 6.7z' fill='%23FF7A45'/%3E%3Ccircle cx='24' cy='9' r='3' fill='%2335D0A5'/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#0E1218; --panel:#151B23; --panel-2:#1B222C; --line:#252E3A;
+  --ink:#E9EEF4; --ink-2:#9DAAB9; --ink-3:#6C7A8A;
+  --signal:#FF7A45;  /* blocker */
+  --pass:#35D0A5;    /* verified / fixed */
+  --link:#5B9DFF;
+  --mono:ui-monospace,"SF Mono",SFMono-Regular,"JetBrains Mono",Menlo,Consolas,monospace;
+  --sans:system-ui,-apple-system,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);
+     font-size:16px;line-height:1.62;-webkit-font-smoothing:antialiased}
+a{color:var(--link);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:1180px;margin:0 auto;padding:0 clamp(1rem,3vw,2.2rem)}
+
+/* ── masthead ─────────────────────────────────────────── */
+.top{border-bottom:1px solid var(--line);background:
+   radial-gradient(1100px 340px at 12% -40%,rgba(255,122,69,.13),transparent 60%),
+   radial-gradient(900px 300px at 88% -30%,rgba(53,208,165,.10),transparent 60%)}
+.top .wrap{padding-top:clamp(2.6rem,6vw,4.6rem);padding-bottom:clamp(2rem,4vw,3rem)}
+.kicker{font-family:var(--mono);font-size:.72rem;letter-spacing:.19em;text-transform:uppercase;
+        color:var(--signal);margin:0 0 1.1rem}
+h1{font-size:clamp(2.1rem,1.2rem + 3.4vw,3.9rem);line-height:1.03;margin:0 0 1rem;
+   letter-spacing:-.032em;font-weight:800;max-width:19ch}
+h1 em{font-style:normal;color:var(--signal)}
+.lede{font-size:clamp(1.02rem,.97rem + .3vw,1.2rem);color:var(--ink-2);max-width:66ch;margin:0}
+.statline{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1.9rem}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:9px;
+      padding:.62rem .95rem;font-family:var(--mono);font-size:.78rem;color:var(--ink-2)}
+.stat b{color:var(--ink);font-weight:700}
+
+/* ── phase rail (signature) ───────────────────────────── */
+.rail{display:grid;grid-template-columns:repeat(9,1fr);gap:5px;margin:2.2rem 0 0}
+.rail a{display:block;background:var(--panel);border:1px solid var(--line);border-top:3px solid var(--signal);
+        border-radius:7px;padding:.7rem .55rem;color:var(--ink-2);font-family:var(--mono);font-size:.68rem;
+        line-height:1.35;transition:background .15s,transform .15s,color .15s;text-decoration:none}
+.rail a:hover{background:var(--panel-2);transform:translateY(-2px);color:var(--ink);text-decoration:none}
+.rail a b{display:block;color:var(--ink-3);font-size:.62rem;letter-spacing:.1em;margin-bottom:.28rem}
+@media(max-width:860px){.rail{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:460px){.rail{grid-template-columns:repeat(2,1fr)}}
+
+/* ── layout ───────────────────────────────────────────── */
+.cols{display:grid;grid-template-columns:216px minmax(0,1fr);gap:clamp(1.6rem,3vw,3.2rem);
+      padding:clamp(2rem,4vw,3.4rem) 0 5rem;align-items:start}
+@media(max-width:900px){.cols{grid-template-columns:1fr}nav.toc{position:static!important;max-height:none!important}}
+nav.toc{position:sticky;top:1.4rem;max-height:calc(100vh - 3rem);overflow-y:auto;
+        font-size:.83rem;border-left:1px solid var(--line);padding-left:1.05rem}
+nav.toc p{font-family:var(--mono);font-size:.66rem;letter-spacing:.17em;text-transform:uppercase;
+          color:var(--ink-3);margin:0 0 .7rem}
+nav.toc a{display:block;color:var(--ink-2);padding:.24rem 0;line-height:1.4}
+nav.toc a:hover{color:var(--ink);text-decoration:none}
+
+section{scroll-margin-top:1.6rem;margin-bottom:3.4rem}
+h2{font-size:clamp(1.4rem,1.15rem + .9vw,2rem);letter-spacing:-.02em;margin:0 0 .3rem;font-weight:750}
+h2 .num{font-family:var(--mono);font-size:.72rem;color:var(--signal);letter-spacing:.14em;
+        display:block;margin-bottom:.5rem;font-weight:400}
+.sub{color:var(--ink-3);margin:.1rem 0 1.5rem;font-size:.94rem;max-width:70ch}
+h3{font-size:1.02rem;margin:2rem 0 .6rem;letter-spacing:-.01em}
+p{max-width:72ch}
+
+/* ── rule cards ───────────────────────────────────────── */
+.rule{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--line);
+      border-radius:0 10px 10px 0;padding:1.05rem 1.2rem;margin:.7rem 0}
+.rule.block{border-left-color:var(--signal)}
+.rule.pass{border-left-color:var(--pass)}
+.rule h4{margin:0 0 .4rem;font-size:.97rem;font-weight:700;letter-spacing:-.005em}
+.rule p{margin:0;color:var(--ink-2);font-size:.92rem;max-width:74ch}
+.rule p + p{margin-top:.6rem}
+.chip{display:inline-block;font-family:var(--mono);font-size:.6rem;letter-spacing:.13em;
+      text-transform:uppercase;padding:.2rem .5rem;border-radius:4px;vertical-align:.14em;
+      margin-right:.5rem;font-weight:600}
+.chip.b{background:rgba(255,122,69,.16);color:var(--signal);border:1px solid rgba(255,122,69,.32)}
+.chip.p{background:rgba(53,208,165,.14);color:var(--pass);border:1px solid rgba(53,208,165,.3)}
+.quote{border-left:2px solid var(--signal);padding-left:.85rem;margin:.7rem 0 0;color:var(--ink-3);
+       font-style:italic;font-size:.89rem}
+
+/* ── code / copy ──────────────────────────────────────── */
+.copy{position:relative;background:#0A0E13;border:1px solid var(--line);border-radius:10px;
+      margin:1.1rem 0}
+.copy pre{margin:0;padding:1.1rem 1.2rem;overflow-x:auto;font-family:var(--mono);
+          font-size:.8rem;line-height:1.62;color:#C9D6E4;white-space:pre-wrap;word-break:break-word}
+.copy button{position:absolute;top:.6rem;right:.6rem;background:var(--panel-2);color:var(--ink-2);
+   border:1px solid var(--line);border-radius:6px;padding:.36rem .7rem;font-family:var(--mono);
+   font-size:.68rem;cursor:pointer;transition:.15s}
+.copy button:hover{background:var(--signal);color:#0A0E13;border-color:var(--signal)}
+.copy button.done{background:var(--pass);color:#0A0E13;border-color:var(--pass)}
+code{font-family:var(--mono);font-size:.86em;background:var(--panel-2);padding:.1rem .34rem;
+     border-radius:4px;color:#BFD2E6}
+
+/* ── table ────────────────────────────────────────────── */
+.tw{overflow-x:auto;margin:1.1rem 0;border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%;min-width:520px;font-size:.87rem}
+th,td{text-align:left;padding:.68rem .85rem;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:var(--panel-2);font-family:var(--mono);font-size:.68rem;letter-spacing:.11em;
+   text-transform:uppercase;color:var(--ink-3);font-weight:600}
+tr:last-child td{border-bottom:0}
+td b{color:var(--ink)}
+.mono{font-family:var(--mono);font-size:.83em}
+.bad{color:var(--signal)} .good{color:var(--pass)}
+
+ul{padding-left:1.15rem;max-width:74ch} li{margin:.34rem 0;color:var(--ink-2)}
+li b,li strong{color:var(--ink)}
+hr{border:0;border-top:1px solid var(--line);margin:2.4rem 0}
+footer{border-top:1px solid var(--line);padding:2rem 0 3rem;color:var(--ink-3);font-size:.85rem}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <p class="kicker">Operating manual · rev 1.0 · 28 Jul 2026</p>
+    <h1>Every affiliate rule we<br>paid to learn, in <em>one place</em>.</h1>
+    <p class="lede">Ten builds — Coolizi, Jetterix, Osanix, Ozem+, RetaFit, GLPure, Glowzi, Lyvora, Everest, Wego6 — distilled into a gated launch sequence, five runnable verification scripts, and a failure log that says what each mistake actually cost. Installed as a Claude Code skill, so it loads itself on the next offer.</p>
+    <div class="statline">
+      <span class="stat"><b>9</b> phases</span>
+      <span class="stat"><b>5</b> runnable scripts</span>
+      <span class="stat"><b>38</b> gate items</span>
+      <span class="stat"><b>24</b> logged failures</span>
+      <span class="stat">skill: <b>/affiliate-launch</b></span>
+    </div>
+    <nav class="rail">
+      <a href="#prompt"><b>USE</b>The prompt</a>
+      <a href="#p0"><b>P0</b>Offer facts</a>
+      <a href="#p1"><b>P1</b>Demand gate</a>
+      <a href="#p2"><b>P2</b>Money path</a>
+      <a href="#p3"><b>P3</b>Go / no-go</a>
+      <a href="#p4"><b>P4</b>Architecture</a>
+      <a href="#p5"><b>P5</b>Build</a>
+      <a href="#p6"><b>P6</b>Gates</a>
+      <a href="#p7"><b>P7</b>Ship</a>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap cols">
+
+<nav class="toc">
+  <p>Contents</p>
+  <a href="#prompt">The one prompt</a>
+  <a href="#hard">Hard rules</a>
+  <a href="#p0">0 · Offer facts</a>
+  <a href="#p1">1 · Demand gate</a>
+  <a href="#p2">2 · Money path</a>
+  <a href="#p3">3 · Go / no-go</a>
+  <a href="#p4">4 · Architecture</a>
+  <a href="#p5">5 · Build</a>
+  <a href="#p6">6 · Gates</a>
+  <a href="#p7">7 · Ship + index</a>
+  <a href="#p8">8 · Post-launch</a>
+  <a href="#scripts">The scripts</a>
+  <a href="#failures">Failure log</a>
+</nav>
+
+<main>
+
+<section id="prompt">
+  <h2><span class="num">HOW TO USE IT</span>One prompt. Add the offer name.</h2>
+  <p class="sub">Paste this and nothing else. Every other input it needs — approvals, payouts, hashes, prices, demand — it fetches itself. If you have the official URLs, paste them on the second line and it scrapes images, ingredients, pack sizes and guarantee wording too.</p>
+
+  <div class="copy">
+    <button type="button">Copy</button>
+<pre>Run the affiliate-launch playbook for: &lt;OFFER NAME&gt;
+Official URLs (optional): &lt;paste any you have&gt;
+
+Work the phases in order and stop at the go/no-go with a verdict.
+Do not ask me anything you can get from the network API, a SERP, or a
+checkout page you can open yourself.</pre>
+  </div>
+
+  <p>That triggers the installed skill. It pulls the offer list, runs the demand gate per country, traces every geo's link to its final hop, reads each checkout's real price ladder and delivery charge, and comes back with a go/no-go that has numbers in it. Nothing gets built before that verdict.</p>
+
+  <div class="rule pass">
+    <h4><span class="chip p">Also works</span>On sites that already exist</h4>
+    <p>“Audit &lt;site&gt; against the affiliate-launch playbook” runs the same gates over a live build. That is how the 66-finding Wego6 audit was produced. “Diagnose the traffic drop on &lt;site&gt;” jumps straight to phase 8.</p>
+  </div>
+</section>
+
+<hr>
+
+<section id="hard">
+  <h2><span class="num">NON-NEGOTIABLE</span>The rules that override everything</h2>
+  <p class="sub">Including a written plan. A plan once said “add editorial review markup” and it was followed over a standing rule — star markup shipped on 34 pages. When a plan and a rule disagree, the rule wins and the plan gets corrected before building.</p>
+
+  <div class="rule block"><h4><span class="chip b">Money</span>Never name a cheaper price or seller</h4>
+    <p>Not on the page, not as a recommendation, not “for transparency”. If a pharmacy sells it for a third of the funnel price, that never reaches the reader.</p>
+    <p class="quote">“I'M VERY BIASED AND FOCUSED TOWARDS MY OWN EARNINGS… NEVER SAY THE PRODUCT IS AVAILABLE FOR A CHEAPER PRICE SOMEWHERE ELSE.”</p></div>
+
+  <div class="rule block"><h4><span class="chip b">Money</span>No figure that wasn't read off that geo's live checkout</h4>
+    <p>No currency conversion. No inference from a neighbouring market. A geo whose checkout you couldn't open shows package structure and <em>no numbers at all</em>. Quoting a price the checkout doesn't charge is what killed a previous funnel.</p></div>
+
+  <div class="rule block"><h4><span class="chip b">Money</span>Never claim free delivery without naming the pack</h4>
+    <p>Free on the 2-/3-month packs, <b>charged on the 1-month starter</b> in every geo checked. Unqualified “free delivery” is a false price claim — and worse in the price table than in prose, because that's where buyers look.</p></div>
+
+  <div class="rule block"><h4><span class="chip b">Markup</span>No Review, no aggregateRating, no stars — ever</h4>
+    <p>Google excludes self-authored affiliate reviews and it is a review-spam manual-action risk. A standalone <code>Review{itemReviewed:Product}</code> is a CRITICAL error that strips rich results from the page entirely.</p></div>
+
+  <div class="rule block"><h4><span class="chip b">Assets</span>Never draw or generate a product image</h4>
+    <p>Pull the merchant's own asset, then <b>open the file and look at it</b>. A hand-drawn cream-and-orange bottle shipped in nine language variants when the real product is a teal carton.</p>
+    <p>Shared campaign CDNs return <em>other advertisers' products</em> for guessed filenames. One brand name can cover four different SKUs from different companies.</p></div>
+
+  <div class="rule block"><h4><span class="chip b">Compliance</span>No TV or celebrity endorsement claim</h4>
+    <p>The <em>Höhle der Löwen</em> / <em>Dragons' Den</em> pages rank for the query and answer it — without asserting the appearance, and without calling the product fake either. German consumer bodies patrol that exact claim for exactly these products.</p></div>
+
+  <div class="rule block"><h4><span class="chip b">Delivery</span>One project per deliverable</h4>
+    <p>Never reference another offer, site or project inside a deliverable page. Always ship as a styled webpage, never a chat dump, never a claude.ai link — and put the URL on the very last line.</p></div>
+</section>
+
+<hr>
+
+<section id="p0">
+  <h2><span class="num">PHASE 0</span>Get the offer's facts yourself</h2>
+  <p class="sub">The questions this phase exists to stop you asking are all answerable from an API.</p>
+  <ul>
+    <li>Pull the network's <code>alloffers</code> fresh. <b>Never ask whether an offer exists</b> — the UK offer that prompted that question was sitting in the response as offer 378.</li>
+    <li>Read every hash out of the offer's own <code>tracking_url</code>. Never transcribe one by hand.</li>
+    <li>Record per geo: id, payout, currency, hash, approval state.</li>
+    <li>Scrape supplied official URLs for images, ingredients, dosage, pack sizes, guarantee wording.</li>
+  </ul>
+</section>
+
+<section id="p1">
+  <h2><span class="num">PHASE 1</span>Demand gate</h2>
+  <p class="sub">Cheap, and it has killed two offers that would otherwise have eaten weeks.</p>
+  <div class="copy"><button type="button">Copy</button>
+<pre>https://google.&lt;cctld&gt;/complete/search?client=chrome&amp;hl=&lt;lang&gt;&amp;gl=&lt;cc&gt;&amp;q=&lt;brand&gt;</pre></div>
+  <div class="rule block"><h4><span class="chip b">Trap</span>suggestqueries.google.com silently ignores <code>gl=</code></h4>
+    <p>It accepts the parameter and returns global suggestions for every country. Every English-geo reading taken through it was noise — found only after a full offer review had been written on it. Always use the country domain, and count only suggestions carrying <b>subtype 512</b> (real country-level data).</p></div>
+  <div class="tw"><table>
+    <tr><th>Branded queries</th><th>Build</th></tr>
+    <tr><td class="mono bad">0</td><td><b>No pages.</b> Not “a thin one just in case”. Glowzi failed 0/7 and was correctly killed.</td></tr>
+    <tr><td class="mono">1–5</td><td>One hub page — a cheap hedge on a wave that may never arrive.</td></tr>
+    <tr><td class="mono">6–15</td><td>Compact cluster: hub + 2–3.</td></tr>
+    <tr><td class="mono good">15+</td><td>Full cluster, 7–9 pages.</td></tr>
+  </table></div>
+  <div class="rule block"><h4><span class="chip b">Trap</span>The 12-month Trends chart is weekly-bucketed and lies</h4>
+    <p>A three-week-old brand looked like it had four months of demand, and that reached Bob before it was caught. Read the <b>30- and 90-day daily</b> charts. Logged-out Trends is hard-429'd on every surface — 4 surfaces, 7 exits, 60+ attempts. It needs a signed-in session.</p></div>
+</section>
+
+<section id="p2">
+  <h2><span class="num">PHASE 2</span>Verify the money path</h2>
+  <p class="sub">Before a single page is written.</p>
+  <div class="rule block"><h4><span class="chip b">Cost: 100% of a geo</span>Trace every link to its final hop</h4>
+    <p>Denmark's link returned <code class="bad">Location: ttps://buywcaps.com/…</code> — a missing <code>h</code>. Every Danish CTA landed on <code>about:blank</code>. It shipped that way because nobody traced the chain.</p>
+    <p>Don't hardcode around a break like that: the sub-ID is minted by the failing redirect, so a direct link records no click and pays nothing.</p></div>
+  <div class="rule"><h4>A 403 at the final hop is usually <em>not</em> a broken funnel</h4>
+    <p>Belgium and Luxembourg 403'd — that was Cloudflare blocking our datacenter IP. Distinguish bot-block from breakage before telling the AM anything.</p></div>
+  <div class="rule block"><h4><span class="chip b">Trap</span>Never read the price ladder off list order</h4>
+    <p>The blocks render <b>1-month, 3-month, 2-month</b>. A positional read gave Denmark a 2-month price equal to its 3-month. Pair each total with its own “you receive N packs” sentence.</p>
+    <p>And <code>60 dages pengene-tilbage-garanti</code> — the 60-day <em>guarantee</em> — matches a naive “60-day supply” pattern, so the guarantee text gets mistaken for a pack label. Never key on the day-count alone.</p></div>
+  <div class="rule"><h4>Check where the link actually lands</h4>
+    <p>DE/AT/CH route to a seven-step quiz, not the checkout — so the checkout's ladder is not what a German buyer ever sees. Walk the quiz to its price step and compare before publishing that geo's numbers.</p></div>
+</section>
+
+<section id="p3">
+  <h2><span class="num">PHASE 3</span>Go / no-go</h2>
+  <p class="sub">Written before building, with the numbers in it.</p>
+  <ul>
+    <li><b>Payout ÷ starter price.</b> Everest's $135 CPA was <span class="bad">168.9%</span> of the funnel's gross — unfundable, so either the payout is fiction or the funnel is. Wego6's was 120%; flagged, and it went ahead only because the 3-month pack carries it.</li>
+    <li><b>Is retail cheaper than the funnel?</b> Doesn't stop the build — predicts the conversion rate. Never appears on our pages.</li>
+    <li><b>Is the “network” the advertiser?</b> Compare nameservers across network, tracking and funnel domains.</li>
+    <li><b>Is the name already burned?</b> Trustpilot, Verbraucherzentrale, national consumer press.</li>
+    <li><b>Are we actually approved?</b> Lyvora's whole thesis died on being unapproved for all seven offers.</li>
+  </ul>
+  <p>Bob can and does override a no-go — it's his call. Record the override and the honest reason in the project's <code>CLAUDE.md</code>. That record is what makes the next decision better, and it costs nothing to keep.</p>
+</section>
+
+<section id="p4">
+  <h2><span class="num">PHASE 4</span>Keywords, then pages — in that order</h2>
+  <p class="sub">This is its own rule because it was broken.</p>
+  <div class="rule block"><h4><span class="chip b">Cost: 2 dead pages</span>Pages built for queries that don't exist</h4>
+    <p>The page plan was written before the deep per-geo audit. Result: <code>/nl/apotheek/</code> and <code>/dk/apotek/</code> target terms with no volume in those countries — while <b>“wego 6 dm”, the #1 Dutch suggestion</b>, appeared zero times across the entire Dutch and Belgian deck.</p></div>
+  <div class="tw"><table>
+    <tr><th>Cluster</th><th>Notes</th></tr>
+    <tr><td><b>Legitimacy</b> <span class="mono">seriös · fake · legit · betrouwbaar</span></td><td>Usually the single biggest driver. Never call the product fake.</td></tr>
+    <tr><td><b>Pharmacy / retailer</b> <span class="mono">dm · Boots · apotheek</span></td><td>Only the ones with real volume. <code>dm</code> is huge in DE/AT/NL/BE; Kruidvat and Matas had none.</td></tr>
+    <tr><td><b>Buy / price</b></td><td>Highest commercial intent.</td></tr>
+    <tr><td><b>Ingredients / dosage</b></td><td>The mg number is often its own query.</td></tr>
+    <tr><td><b>TV show</b></td><td>Rank for it, answer it, never assert the appearance.</td></tr>
+  </table></div>
+  <p><b>Geos whose queries match a bigger geo's with no local modifier get no pages.</b> AT and CH type exactly what Germany types — separate pages would be near-duplicate German cannibalising <code>/de/</code>. Serve them by <code>hreflang</code> instead; since DE/AT/CH is one offer, the money still routes.</p>
+  <p>Titles: ≤61 characters, exactly one <code>?</code>, year last, unique — and <b>include the dosage-form noun</b> (Kapseln / capsules / tablets). Sixteen of 34 titles dropped it; that noun is a measured CTR lever.</p>
+</section>
+
+<section id="p5">
+  <h2><span class="num">PHASE 5</span>Build</h2>
+  <p class="sub">Copy the generator, don't rewrite it.</p>
+  <ul>
+    <li>All offer URLs in <b>one file</b>; only <code>/{geo}/go/</code> resolves them; <code>/go/</code> is noindex + robots-Disallow, generated per geo so the list can't go stale.</li>
+    <li>Every affiliate link carries <code>rel="sponsored nofollow"</code>. 238 shipped without it — the textbook “Indexed, though blocked by robots.txt” trigger.</li>
+    <li><b><code>gbraid</code> + <code>wbraid</code> in click-id capture.</b> Without them every iOS Google Ads conversion reports as organic and can never be uploaded back. The most expensive one-line omission in this stack.</li>
+    <li><b>Self-host fonts.</b> Hot-linking <code>fonts.gstatic.com</code> is the LG München I (3 O 17493/20) Abmahnung vector, and German geos are usually the biggest. Subset to latin + latin-ext.</li>
+    <li>Exit intent: desktop = leaving through the <b>top edge only</b>; mobile = consume one back gesture; once per session; blur in place behind a glass card, never a flat takeover.</li>
+  </ul>
+</section>
+
+<section id="p6">
+  <h2><span class="num">PHASE 6</span>Gates — zero defects or it doesn't ship</h2>
+  <p class="sub">Run over <b>rendered HTML</b>, not source decks. Source-level greps missed 48 live claims.</p>
+  <div class="copy"><button type="button">Copy</button>
+<pre>python3 scripts/check_claims.py    &lt;site-root&gt;
+python3 scripts/check_hreflang.py  &lt;dir-with-build.py&gt;</pre></div>
+  <div class="rule block"><h4><span class="chip b">Silent killer</span>hreflang non-reciprocity</h4>
+    <p>Google <b>discards an entire cluster</b> if the annotations aren't reciprocal. On ten near-duplicate geo pages that means consolidation as duplicates — which reads exactly like a ranking collapse.</p>
+    <p>Wego6 shipped 28 one-way annotations, a root declaring 13 alternates no hub pointed back at, and sitemap sets that disagreed with the page head on <b>35 of 35 URLs</b>, because the two surfaces were generated by different code. Fix: one <code>hreflang_pairs()</code>, both surfaces render from it, gated in CI.</p></div>
+  <p>Also: schema <code>lowPrice</code>/<code>highPrice</code> derived from the same ladder strings the page renders; <code>shippingRate</code> the real starter fee, never <code>0</code>; <code>merchantReturnDays</code> matching the merchant's <em>terms</em>, not the marketing badge; sitemap <code>lastmod</code> from real mtimes, not a global stamp.</p>
+  <div class="rule"><h4>Two QA false alarms that cost real time</h4>
+    <p>Lazy-loaded images below the fold report <code>naturalWidth === 0</code> and look broken — force <code>loading=eager</code> before measuring. And Fastly serves 404 for a minute or two on genuinely-uploaded new files — poll, don't re-deploy.</p></div>
+</section>
+
+<section id="p7">
+  <h2><span class="num">PHASE 7</span>Ship and index</h2>
+  <ul>
+    <li>Deploy repo <b>is</b> the site root — build scripts and <code>CLAUDE.md</code> must be gitignored. Verify <code>curl domain/CLAUDE.md</code> → 404 <em>after</em> deploy, not before.</li>
+    <li>One money domain per GitHub account, never one holding a legit site. <b>Check the account's github.io for an inherited custom domain first</b> — several backup accounts silently redirect to affiliate domains.</li>
+    <li>Sitemap, then Indexing API (<code>URL_UPDATED</code>, 200/day, service account must be siteOwner). ~2h re-crawl versus days.</li>
+  </ul>
+</section>
+
+<section id="p8">
+  <h2><span class="num">PHASE 8</span>Post-launch: rank loss vs demand collapse</h2>
+  <p class="sub">They look identical on a clicks chart and have opposite fixes.</p>
+  <div class="tw"><table>
+    <tr><th>Site</th><th>Head-term position</th><th>Impressions</th><th>Diagnosis</th></tr>
+    <tr><td>Osanix</td><td class="mono bad">6.2 → 17.9</td><td class="mono">6,295 → 15</td><td><b>Rank loss</b> — demand unchanged</td></tr>
+    <tr><td>Ozem+</td><td class="mono good">9.7 → 1.3 <em>(improved)</em></td><td class="mono">~1,500/day → 31</td><td><b>Demand collapse</b></td></tr>
+  </table></div>
+  <p>Ozem+ ranked <em>better</em> while traffic went to zero — nobody was searching any more. That's a dead fad brand, not a penalty, and no amount of SEO fixes it. Separate the two with matched <b>query×country cells</b>; site-level average position is a mix artifact and will lie to you.</p>
+  <p>Viral nutra brands die in <b>4–6 weeks</b>. Ship inside the window, hedge tier-4 geos with a single page, and when demand dies say so plainly and move the effort.</p>
+</section>
+
+<hr>
+
+<section id="scripts">
+  <h2><span class="num">TOOLING</span>Five scripts that do the verifying</h2>
+  <p class="sub">All five are installed with the skill and were run against a live build before shipping — they reproduce the figures they were written from.</p>
+  <div class="tw"><table>
+    <tr><th>Script</th><th>What it settles</th></tr>
+    <tr><td class="mono">demand_gate.py</td><td>Per-country branded autocomplete, subtype-512 filtered, with the tier verdict.</td></tr>
+    <tr><td class="mono">trace_offer_links.py</td><td>Every geo's chain to its final hop. Flags malformed <code>Location</code>, and classifies a 403 as probable bot-block rather than breakage.</td></tr>
+    <tr><td class="mono">read_ladder.py</td><td>Real ladder + delivery charge per geo, paired by pack-count sentence, with a monotonicity check that catches a bad mapping.</td></tr>
+    <tr><td class="mono">check_claims.py</td><td>Unqualified price/delivery claims, review markup, zero-shipping schema — over rendered HTML.</td></tr>
+    <tr><td class="mono">check_hreflang.py</td><td>Cluster reciprocity, dangling targets, duplicate codes, head-set vs sitemap-set.</td></tr>
+  </table></div>
+</section>
+
+<section id="failures">
+  <h2><span class="num">THE EXPENSIVE PART</span>Failure log</h2>
+  <p class="sub">Each of these was paid for. The rules above are the receipts.</p>
+
+  <div class="rule block"><h4>87 unqualified “free delivery” claims shipped live</h4>
+    <p>Delivery is free on the 2-/3-month packs and charged on the 1-month starter in every geo. The price table printed “Free delivery” under all three packs, and the schema declared <code>shippingRate: 0</code> against a £59.95 <code>lowPrice</code> — making it machine-readable.</p>
+    <p>Worst instances were the <em>explicitly</em> false qualifiers: “auch beim kleinsten Paket”, “bij elk pakket”, “på alle tre pakkene”, and a Dutch FAQ answering “do you pay shipping?” with “no, it's free on every package.” Reversed phrasings — “Delivery is free”, “La spedizione è gratuita su tutti e tre i pacchetti” — escaped the first sweep entirely.</p></div>
+
+  <div class="rule block"><h4>A guarantee asserted that the merchant's terms never mention</h4>
+    <p>The checkout displays “60-Day Money-Back Guarantee” in every geo; the T&amp;Cs describe 14-day statutory withdrawal and a 30-day refund, with <b>no occurrence of “60”</b> in 46,210 characters. Attribute the badge; put the terms-backed number in the schema.</p></div>
+
+  <div class="rule block"><h4>Review markup shipped on 34 pages against a standing rule</h4>
+    <p>Because the written plan said to add it. 136 references removed. <b>When a plan and a standing rule disagree, the rule wins.</b></p></div>
+
+  <div class="rule block"><h4>A question asked that the API had already answered</h4>
+    <p>“Does a UK offer exist?” — it was offer 378, in <code>alloffers</code>.</p>
+    <p class="quote">“If you would've checked everflow you wouldn't be asking me.”</p></div>
+
+  <div class="rule block"><h4>Cross-project references inside a deliverable</h4>
+    <p>A page cited five unrelated offers as evidence. One project per deliverable, always.</p></div>
+
+  <div class="rule block"><h4>A CSS port that left 40% dead rules</h4>
+    <p>The chosen design's stylesheet was extracted, but the new template used different class names — several sections fell back to browser defaults. After porting a design, diff the classes the stylesheet defines against the ones the template emits.</p></div>
+
+  <p style="margin-top:1.6rem">Full log — 24 entries with the exact strings, numbers and fixes — ships with the skill at <code>references/09-failure-log.md</code>.</p>
+</section>
+
+</main>
+</div>
+
+<footer><div class="wrap">
+  Affiliate Launch Playbook rev 1.0 · installed at <code>~/.claude/skills/affiliate-launch/</code> · internal, noindex
+</div></footer>
+
+<script>
+document.querySelectorAll('.copy button').forEach(function(b){
+  b.addEventListener('click', function(){
+    var t = b.parentElement.querySelector('pre').innerText;
+    navigator.clipboard.writeText(t).then(function(){
+      var o = b.textContent; b.textContent = 'Copied'; b.classList.add('done');
+      setTimeout(function(){ b.textContent = o; b.classList.remove('done'); }, 1600);
+    });
+  });
+});
+</script>
+</body>
+</html>
